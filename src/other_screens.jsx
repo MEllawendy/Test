@@ -884,20 +884,328 @@ function LookupsConfig() {
 }
 
 function FormsConfig() {
+  const templates = [
+    { id: 'irl', name: 'Information Request List (IRL)', sections: 8, questions: 94, version: 'v5.2', updated: '12 Apr 2026', status: 'active' },
+    { id: 'rating-req', name: 'Rating Request — Corporate', sections: 3, questions: 18, version: 'v2.1', updated: '03 Apr 2026', status: 'active' },
+    { id: 'rating-req-sf', name: 'Rating Request — Structured Finance', sections: 4, questions: 26, version: 'v1.4', updated: '28 Mar 2026', status: 'active' },
+    { id: 'rating-req-nbfi', name: 'Rating Request — NBFI', sections: 3, questions: 21, version: 'v2.0', updated: '01 Apr 2026', status: 'active' },
+    { id: 'adhoc', name: 'Ad-hoc Inquiry', sections: 1, questions: 6, version: 'v1.0', updated: '15 Jan 2026', status: 'active' },
+  ];
+  const [active, setActive] = React.useState('irl');
+  const sections = [
+    { id: 'basic', title: 'Company Overview — Basic Info', questions: 12, required: 10 },
+    { id: 'business', title: 'Business Model', questions: 8, required: 7 },
+    { id: 'highlights', title: 'Key Highlights', questions: 6, required: 5 },
+    { id: 'external', title: 'Rating by Other Agency', questions: 4, required: 0 },
+    { id: 'purpose', title: 'Purpose of Credit Rating', questions: 3, required: 3 },
+    { id: 'breakdowns', title: 'Breakdowns', questions: 14, required: 12 },
+    { id: 'governance', title: 'Governance, Management & ESG', questions: 38, required: 32 },
+    { id: 'docs', title: 'Documents Required', questions: 9, required: 9 },
+  ];
+  const questions = [
+    { key: 'company_name', label: 'Company Name', type: 'Text', required: true, cond: null },
+    { key: 'year_established', label: 'Year Established', type: 'Year', required: true, cond: null },
+    { key: 'hq_location', label: 'Headquarters Location', type: 'Text', required: true, cond: null },
+    { key: 'ownership_type', label: 'Ownership Type', type: 'Single Select', required: true, cond: null, lookup: 'Ownership Types' },
+    { key: 'shareholding_structure', label: 'Shareholding Structure', type: 'Text Area', required: true, cond: null },
+    { key: 'publicly_traded', label: 'Publicly Traded on Stock Exchange', type: 'Yes/No', required: true, cond: null },
+    { key: 'stock_ticker', label: 'Stock Exchange Ticker', type: 'Text', required: false, cond: 'publicly_traded = Yes' },
+    { key: 'commercial_register', label: 'Commercial Register Number', type: 'Text', required: true, cond: null },
+    { key: 'tax_id', label: 'Tax ID', type: 'Formatted (XXX-XXX-XXX)', required: true, cond: null },
+    { key: 'vat_id', label: 'VAT ID', type: 'Text', required: true, cond: null },
+    { key: 'parent_entity', label: 'Parent Entity (if any)', type: 'Text', required: false, cond: null },
+    { key: 'fiscal_year_end', label: 'Fiscal Year End', type: 'Date', required: true, cond: null },
+  ];
+  const inputTypes = ['Text', 'Text Area', 'Integer', 'Decimal', 'Year', 'Date', 'Single Select', 'Multi-Select', 'Yes/No', 'Checkbox', 'Document Upload', 'Formatted Text'];
+  const current = templates.find(t => t.id === active);
   return (
-    <Card style={{ textAlign: 'center', padding: 60, color: 'var(--ink-3)' }}>
-      <div style={{ fontSize: 14, color: 'var(--ink-2)', marginBottom: 8 }}>Forms Builder</div>
-      <div style={{ fontSize: 12 }}>Admin-configurable IRL & Rating Request forms — drag-and-drop builder, 12 input types supported, per-question conditional visibility.</div>
-    </Card>
+    <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr 300px', gap: 20 }}>
+      <Card pad={0}>
+        <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ fontSize: 13, fontWeight: 600 }}>Form templates</div>
+          <Button variant="ghost" size="sm" icon={I.plus} />
+        </div>
+        {templates.map((t, i) => (
+          <button key={t.id} onClick={() => setActive(t.id)} style={{
+            display: 'block', width: '100%', textAlign: 'left',
+            padding: '11px 16px', border: 'none',
+            borderLeft: active === t.id ? '3px solid var(--maroon)' : '3px solid transparent',
+            background: active === t.id ? 'var(--surface-2)' : 'transparent',
+            borderBottom: i < templates.length - 1 ? '1px solid var(--border)' : 'none',
+            cursor: 'pointer',
+          }}>
+            <div style={{ fontSize: 12.5, fontWeight: active === t.id ? 500 : 400, lineHeight: 1.35 }}>{t.name}</div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--ink-3)', marginTop: 3 }}>
+              {t.version} · {t.questions} questions · {t.sections} sections
+            </div>
+          </button>
+        ))}
+      </Card>
+
+      <Card pad={0}>
+        <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div>
+            <div style={{ fontSize: 14, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 10 }}>
+              {current.name}
+              <Chip size="sm" tone="mint" dot>Active · {current.version}</Chip>
+            </div>
+            <div style={{ fontSize: 11.5, color: 'var(--ink-3)', marginTop: 3 }}>
+              Last edited {current.updated} · {current.questions} questions across {current.sections} sections · Editing creates a new version
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 6 }}>
+            <Button variant="secondary" size="sm" icon={I.eye}>Preview</Button>
+            <Button variant="secondary" size="sm">Clone</Button>
+            <Button variant="primary" size="sm" icon={I.plus}>Add question</Button>
+          </div>
+        </div>
+
+        <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--border)', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--ink-3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginRight: 4 }}>Sections</span>
+          {sections.map(s => (
+            <span key={s.id} style={{
+              padding: '4px 10px', fontSize: 11.5, border: '1px solid var(--border-strong)',
+              borderRadius: 3, background: s.id === 'basic' ? 'rgba(75,28,28,0.05)' : 'var(--surface)',
+              color: s.id === 'basic' ? 'var(--maroon)' : 'var(--ink-2)',
+              fontWeight: s.id === 'basic' ? 500 : 400, cursor: 'pointer',
+              display: 'inline-flex', alignItems: 'center', gap: 6,
+            }}>
+              {s.title}
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--ink-3)' }}>{s.questions}</span>
+            </span>
+          ))}
+        </div>
+
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
+          <thead>
+            <tr>
+              {['#', 'Question', 'Input type', 'Required', 'Conditional', ''].map(h => (
+                <th key={h} style={{
+                  fontFamily: 'var(--font-mono)', fontSize: 10.5, textTransform: 'uppercase',
+                  letterSpacing: '0.08em', color: 'var(--ink-3)', fontWeight: 500,
+                  padding: '10px 18px', borderBottom: '1px solid var(--border)', textAlign: 'left',
+                }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {questions.map((q, i) => (
+              <tr key={q.key} onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-2)'}
+                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                <td style={{ padding: '10px 18px', borderBottom: '1px solid var(--border)', fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-3)', width: 36 }}>
+                  {String(i + 1).padStart(2, '0')}
+                </td>
+                <td style={{ padding: '10px 18px', borderBottom: '1px solid var(--border)' }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 500 }}>{q.label}</div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--ink-3)', marginTop: 2 }}>{q.key}</div>
+                </td>
+                <td style={{ padding: '10px 18px', borderBottom: '1px solid var(--border)' }}>
+                  <Chip size="sm" tone="neutral">{q.type}</Chip>
+                  {q.lookup && <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--ink-3)', marginTop: 3 }}>→ {q.lookup}</div>}
+                </td>
+                <td style={{ padding: '10px 18px', borderBottom: '1px solid var(--border)' }}>
+                  {q.required ? <Chip size="sm" tone="maroon">Required</Chip> : <span style={{ color: 'var(--ink-3)', fontSize: 11.5 }}>Optional</span>}
+                </td>
+                <td style={{ padding: '10px 18px', borderBottom: '1px solid var(--border)', fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-3)' }}>
+                  {q.cond || '—'}
+                </td>
+                <td style={{ padding: '10px 18px', borderBottom: '1px solid var(--border)', textAlign: 'right' }}>
+                  <button style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-3)', padding: 4 }}>{I.dots}</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div style={{ padding: '12px 20px', borderTop: '1px solid var(--border)', fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-3)' }}>
+          Showing 12 of {current.questions} questions · Section 1 of 8
+        </div>
+      </Card>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Card>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--ink-3)', marginBottom: 10 }}>Input types supported</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+            {inputTypes.map(t => (
+              <span key={t} style={{
+                padding: '3px 8px', fontFamily: 'var(--font-mono)', fontSize: 10.5,
+                border: '1px solid var(--border)', borderRadius: 3, background: 'var(--surface-2)', color: 'var(--ink-2)',
+              }}>{t}</span>
+            ))}
+          </div>
+        </Card>
+        <Card>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--ink-3)', marginBottom: 10 }}>Version history</div>
+          {[
+            { v: 'v5.2', who: 'Nadia Farid', when: '12 Apr 2026', note: 'Added ESG governance sub-section' },
+            { v: 'v5.1', who: 'Nadia Farid', when: '03 Mar 2026', note: 'Renamed Tax Card → Tax Certificate' },
+            { v: 'v5.0', who: 'Nadia Farid', when: '14 Jan 2026', note: 'Full re-write per PRD v5.0' },
+          ].map((h, i) => (
+            <div key={i} style={{ fontSize: 12, padding: '8px 0', borderBottom: i < 2 ? '1px dashed var(--border)' : 'none' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{h.v}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--ink-3)' }}>{h.when}</span>
+              </div>
+              <div style={{ color: 'var(--ink-2)', marginTop: 3, lineHeight: 1.4 }}>{h.note}</div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--ink-3)', marginTop: 2 }}>{h.who}</div>
+            </div>
+          ))}
+        </Card>
+      </div>
+    </div>
   );
 }
 
 function NotifConfig() {
+  const events = [
+    { code: 'user.invited', name: 'User invitation', cat: 'User', email: true, portal: true, editable: true, recipients: 'Invitee' },
+    { code: 'user.password_reset_requested', name: 'Password reset requested', cat: 'User', email: true, portal: false, editable: true, recipients: 'Requester' },
+    { code: 'client.created', name: 'Client created', cat: 'Client', email: true, portal: true, editable: true, recipients: 'BD team' },
+    { code: 'onboarding.submitted', name: 'Onboarding submitted', cat: 'Onboarding', email: true, portal: true, editable: true, recipients: 'BD, Compliance' },
+    { code: 'onboarding.pushed_back', name: 'Onboarding pushed back', cat: 'Onboarding', email: true, portal: true, editable: true, recipients: 'Client Admin, BD' },
+    { code: 'onboarding.approved', name: 'Onboarding approved', cat: 'Onboarding', email: true, portal: true, editable: true, recipients: 'Client Admin, BD, Compliance' },
+    { code: 'rating.requested', name: 'Rating requested', cat: 'Rating', email: true, portal: true, editable: true, recipients: 'Lead Analyst' },
+    { code: 'rating.assigned', name: 'Case assigned to analyst', cat: 'Rating', email: true, portal: true, editable: true, recipients: 'Assigned analyst, Client Admin' },
+    { code: 'rating.additional_docs_requested', name: 'Additional documents requested', cat: 'Rating', email: true, portal: true, editable: true, recipients: 'Client Admin' },
+    { code: 'committee.pack_uploaded', name: 'Committee Pack uploaded', cat: 'Committee', email: false, portal: true, editable: true, recipients: 'Lead Analyst' },
+    { code: 'committee.vote_started', name: 'Voting started', cat: 'Committee', email: true, portal: true, editable: true, recipients: 'Committee members' },
+    { code: 'committee.vote_tied', name: 'Vote tied — meeting required', cat: 'Committee', email: true, portal: true, editable: true, recipients: 'Committee, CRO' },
+    { code: 'press_release.sent_to_client', name: 'Press Release awaiting client approval', cat: 'Press Release', email: true, portal: true, editable: true, recipients: 'Client Admin' },
+    { code: 'press_release.auto_approved', name: 'Auto-approved on SLA expiry', cat: 'Press Release', email: true, portal: true, editable: true, recipients: 'Client Admin, Lead Analyst' },
+    { code: 'rating.published', name: 'Rating published', cat: 'Publication', email: true, portal: true, editable: true, recipients: 'Client Admin, BD, Compliance' },
+    { code: 'surveillance.reminder', name: 'Surveillance due in 2 months', cat: 'Surveillance', email: true, portal: true, editable: true, recipients: 'BD, Last analyst' },
+    { code: 'sla.breach', name: 'SLA breach on a stage', cat: 'SLA', email: true, portal: true, editable: true, recipients: 'Escalation path' },
+    { code: 'user.lockout', name: 'Account locked', cat: 'Security', email: true, portal: false, editable: false, recipients: 'Locked user' },
+  ];
+  const [selected, setSelected] = React.useState('committee.vote_started');
+  const [category, setCategory] = React.useState('All');
+  const categories = ['All', ...Array.from(new Set(events.map(e => e.cat)))];
+  const filtered = category === 'All' ? events : events.filter(e => e.cat === category);
+  const sel = events.find(e => e.code === selected);
+
   return (
-    <Card style={{ textAlign: 'center', padding: 60, color: 'var(--ink-3)' }}>
-      <div style={{ fontSize: 14, color: 'var(--ink-2)', marginBottom: 8 }}>Notification Templates</div>
-      <div style={{ fontSize: 12 }}>47 events in the catalog. Edit email subject, body, and in-portal message per event. Placeholders substitute at send time.</div>
-    </Card>
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 420px', gap: 20 }}>
+      <Card pad={0}>
+        <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div>
+            <div style={{ fontSize: 14, fontWeight: 600 }}>Notification event catalog — {events.length} events</div>
+            <div style={{ fontSize: 11.5, color: 'var(--ink-3)', marginTop: 3 }}>
+              Edit subject, body, and in-portal message per event · Placeholders like {'{clientName}'}, {'{caseId}'} substitute at send time
+            </div>
+          </div>
+          <Button variant="secondary" size="sm" icon={I.filter}>Recipients</Button>
+        </div>
+        <div style={{ padding: '10px 20px', borderBottom: '1px solid var(--border)', display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+          {categories.map(c => (
+            <button key={c} onClick={() => setCategory(c)} style={{
+              padding: '4px 10px', fontSize: 11.5, border: '1px solid ' + (category === c ? 'var(--maroon)' : 'var(--border)'),
+              background: category === c ? 'rgba(75,28,28,0.05)' : 'var(--surface)',
+              color: category === c ? 'var(--maroon)' : 'var(--ink-2)',
+              fontWeight: category === c ? 500 : 400, borderRadius: 3, cursor: 'pointer',
+            }}>{c}</button>
+          ))}
+        </div>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
+          <thead>
+            <tr>
+              {['Event', 'Category', 'Email', 'In-portal', 'Recipients'].map(h => (
+                <th key={h} style={{
+                  fontFamily: 'var(--font-mono)', fontSize: 10.5, textTransform: 'uppercase',
+                  letterSpacing: '0.08em', color: 'var(--ink-3)', fontWeight: 500,
+                  padding: '10px 18px', borderBottom: '1px solid var(--border)', textAlign: 'left',
+                }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map(e => (
+              <tr key={e.code} onClick={() => setSelected(e.code)} style={{
+                cursor: 'pointer',
+                background: selected === e.code ? 'var(--surface-2)' : 'transparent',
+                borderLeft: selected === e.code ? '3px solid var(--maroon)' : '3px solid transparent',
+              }}>
+                <td style={{ padding: '10px 18px', borderBottom: '1px solid var(--border)' }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 500 }}>{e.name}</div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--ink-3)', marginTop: 2 }}>{e.code}</div>
+                </td>
+                <td style={{ padding: '10px 18px', borderBottom: '1px solid var(--border)' }}>
+                  <Chip size="sm" tone={e.cat === 'SLA' ? 'danger' : e.cat === 'Committee' ? 'maroon' : 'neutral'}>{e.cat}</Chip>
+                </td>
+                <td style={{ padding: '10px 18px', borderBottom: '1px solid var(--border)' }}>
+                  {e.email ? <Chip size="sm" tone="mint" dot>On</Chip> : <Chip size="sm" tone="neutral">Off</Chip>}
+                </td>
+                <td style={{ padding: '10px 18px', borderBottom: '1px solid var(--border)' }}>
+                  {e.portal ? <Chip size="sm" tone="mint" dot>On</Chip> : <Chip size="sm" tone="neutral">Off</Chip>}
+                </td>
+                <td style={{ padding: '10px 18px', borderBottom: '1px solid var(--border)', fontSize: 12, color: 'var(--ink-2)' }}>
+                  {e.recipients}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+
+      <Card pad={0}>
+        <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--border)' }}>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--ink-3)', marginBottom: 4 }}>Template editor · {sel.code}</div>
+          <div style={{ fontSize: 14, fontWeight: 600 }}>{sel.name}</div>
+          {!sel.editable && <div style={{ marginTop: 6 }}><Chip size="sm" tone="danger">Non-disableable · security event</Chip></div>}
+        </div>
+        <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div>
+            <label style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--ink-2)', display: 'block', marginBottom: 5 }}>Email subject</label>
+            <input defaultValue={'[rate · ICRS] Committee vote opened — {caseId} {clientName}'}
+              style={{
+                width: '100%', padding: '7px 10px',
+                border: '1px solid var(--border-strong)', borderRadius: 4,
+                fontFamily: 'var(--font-mono)', fontSize: 12,
+                background: 'var(--surface)', color: 'var(--ink)',
+                boxSizing: 'border-box',
+              }} />
+          </div>
+          <div>
+            <label style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--ink-2)', display: 'block', marginBottom: 5 }}>Email body</label>
+            <textarea defaultValue={`Dear {committeeMemberName},\n\nA committee vote has opened on {caseId} — {clientName} ({product}).\nProposed rating: {proposedRating}, Outlook {proposedOutlook}.\n\nVoting window closes in {slaRemaining}. Please cast your vote at:\n{caseLink}\n\n— rate · ICRS`}
+              style={{
+                width: '100%', minHeight: 150, padding: 10,
+                border: '1px solid var(--border-strong)', borderRadius: 4,
+                fontFamily: 'var(--font-mono)', fontSize: 11.5,
+                background: 'var(--surface)', color: 'var(--ink)',
+                boxSizing: 'border-box', resize: 'vertical', lineHeight: 1.5,
+              }} />
+          </div>
+          <div>
+            <label style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--ink-2)', display: 'block', marginBottom: 5 }}>In-portal message</label>
+            <input defaultValue={'Vote required — {caseId} · Closes in {slaRemaining}'}
+              style={{
+                width: '100%', padding: '7px 10px',
+                border: '1px solid var(--border-strong)', borderRadius: 4,
+                fontFamily: 'var(--font-mono)', fontSize: 12,
+                background: 'var(--surface)', color: 'var(--ink)',
+                boxSizing: 'border-box',
+              }} />
+          </div>
+          <div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--ink-3)', marginBottom: 6 }}>Available placeholders</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+              {['{clientName}', '{caseId}', '{product}', '{proposedRating}', '{proposedOutlook}', '{slaRemaining}', '{caseLink}', '{committeeMemberName}'].map(p => (
+                <span key={p} style={{
+                  padding: '2px 7px', fontFamily: 'var(--font-mono)', fontSize: 10.5,
+                  background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 3, color: 'var(--ink-2)',
+                }}>{p}</span>
+              ))}
+            </div>
+          </div>
+          <div style={{ paddingTop: 14, borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-3)' }}>Last edited 03 Apr 2026 · Nadia Farid</div>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <Button variant="ghost" size="sm">Reset to default</Button>
+              <Button variant="primary" size="sm">Save template</Button>
+            </div>
+          </div>
+        </div>
+      </Card>
+    </div>
   );
 }
 

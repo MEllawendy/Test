@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  validate:
+    name: Validate prototype sources
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install parser dependencies
+        run: npm init -y >/dev/null && npm install --no-save @babel/parser@7 htmlparser2@9
+
+      - name: Parse every .jsx file with @babel/parser
+        run: |
+          node -e '
+            const fs = require("fs"), path = require("path");
+            const parser = require("@babel/parser");
+            const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap(d => {
+              const p = path.join(dir, d.name);
+              return d.isDirectory() ? walk(p) : [p];
+            });
+            const files = walk("src").filter(f => f.endsWith(".jsx"));
+            let failed = 0;
+            for (const f of files) {
+              try {
+                parser.parse(fs.readFileSync(f, "utf8"), {
+                  sourceType: "script",
+                  plugins: ["jsx"],
+                  allowReturnOutsideFunction: false,
+                });
+                console.log("ok  " + f);
+              } catch (e) {
+                console.error("FAIL " + f + ": " + e.message);
+                failed++;
+              }
+            }
+            if (failed) process.exit(1);
+          '
+
+      - name: Validate ICRS Portal.html is well-formed
+        run: |
+          node -e '
+            const fs = require("fs");
+            const { Parser } = require("htmlparser2");
+            const html = fs.readFileSync("ICRS Portal.html", "utf8");
+            let errors = [];
+            const p = new Parser({
+              onerror: (err) => errors.push(err.message),
+            }, { recognizeSelfClosing: true });
+            p.write(html);
+            p.end();
+            if (errors.length) {
+              for (const e of errors) console.error("FAIL " + e);
+              process.exit(1);
+            }
+            console.log("ok  ICRS Portal.html (" + html.length + " bytes)");
+          '
+
+      - name: Check required script imports exist
+        run: |
+          set -e
+          for f in src/data.jsx src/ui.jsx src/shell.jsx src/dashboards.jsx src/case_detail.jsx src/other_screens.jsx src/app.jsx; do
+            test -f "$f" || { echo "missing: $f"; exit 1; }
+            echo "ok  $f"
+          done

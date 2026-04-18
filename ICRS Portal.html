@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>rate · ICRS Portal</title>
+<meta name="viewport" content="width=1480" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --maroon: #4B1C1C;
+    --cream: #FFFDA9;
+    --mint: #C5F297;
+    --sky: #B3EBFF;
+    --gray: #D3D3D3;
+
+    --ink: #1a1614;
+    --ink-2: #4a403b;
+    --ink-3: #857a73;
+
+    --surface: #fdfcfa;
+    --surface-2: #f4f1ec;
+    --border: #e7e2d9;
+    --border-strong: #d0c8bb;
+
+    --mint-fg: #4a7a1e;
+
+    --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+    --font-serif: "IBM Plex Serif", ui-serif, serif;
+    --font-display: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  html, body {
+    margin: 0; padding: 0;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--surface-2);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  * { box-sizing: border-box; }
+  button { font-family: inherit; }
+  input, textarea, select { font-family: inherit; color: inherit; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--maroon) !important; }
+
+  /* Selection */
+  ::selection { background: rgba(255, 253, 169, 0.6); }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 10px; border: 2px solid var(--surface-2); }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+  // Tweak defaults (edit-mode block)
+  window.TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+    "primaryColor": "#4B1C1C",
+    "creamColor": "#FFFDA9",
+    "mintColor": "#4a7a1e",
+    "density": "normal",
+    "showSLA": true,
+    "chipStyle": "brand"
+  }/*EDITMODE-END*/;
+</script>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="src/data.jsx"></script>
+<script type="text/babel" src="src/ui.jsx"></script>
+<script type="text/babel" src="src/shell.jsx"></script>
+<script type="text/babel" src="src/dashboards.jsx"></script>
+<script type="text/babel" src="src/case_detail.jsx"></script>
+<script type="text/babel" src="src/other_screens.jsx"></script>
+<script type="text/babel" src="src/app.jsx"></script>
+
+</body>
+</html>
